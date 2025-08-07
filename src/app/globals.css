@@ -193,3 +193,12 @@ body {
   font-size: 2.0em; /* Example: slightly larger font */
   margin-bottom: 0.2em; /* Example: spacing between instructions */
 }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animated-instruction {
+  animation: fadeIn 0.5s ease-in-out;
+}

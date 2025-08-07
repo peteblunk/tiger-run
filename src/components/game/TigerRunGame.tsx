@@ -21,7 +21,6 @@ interface InstructionMessage {
 }
 
 const initialInstructionSet: InstructionMessage[] = [{ type: 'initial', text: "Hey, Tiger!" }, { type: 'initial', text: "Run through the maze and collect the dollars!" }, { type: 'initial', text: "Bring the dollars to the bank and save them." }, { type: 'initial', text: "If Monkey catches you he'll take your unsaved dollars." }, { type: 'initial', text: "Save your money at the bank as often as you want until all the money is collected." }, ];
-const INSTRUCTION_DURATION = 3500;
 
 const TigerRunGame: React.FC = () => {
   const [currentInstructionIndex, setCurrentInstructionIndex] = useState(0);
@@ -55,16 +54,30 @@ const TigerRunGame: React.FC = () => {
 
   useEffect(() => {
     if (gameState === 'START_SCREEN') {
-      const instructionInterval = setInterval(() => {
-        setCurrentInstructionIndex((prevIndex) =>
-          (prevIndex + 1) % initialInstructionSet.length
-        );
-      }, INSTRUCTION_DURATION); // Change instruction every INSTRUCTION_DURATION milliseconds
-      return () => clearInterval(instructionInterval);
+      const handleInstructionKeyPress = (event: KeyboardEvent) => {
+        if (event.key === ' ') {
+          startGame();
+          return;
+        }
+
+        if (event.key === 'Enter') {
+          if (currentInstructionIndex < initialInstructionSet.length - 1) {
+            setCurrentInstructionIndex(prev => prev + 1);
+          } else {
+            startGame();
+          }
+        }
+      };
+
+      window.addEventListener('keydown', handleInstructionKeyPress);
+
+      return () => {
+        window.removeEventListener('keydown', handleInstructionKeyPress);
+      };
     } else {
-      setCurrentInstructionIndex(0); // Reset when game starts
+      setCurrentInstructionIndex(0);
     }
-  }, [gameState]);
+  }, [gameState, currentInstructionIndex, startGame]);
 
   useEffect(() => {
     prevScoreRef.current = score;
@@ -228,14 +241,12 @@ const TigerRunGame: React.FC = () => {
             <CardTitle className="text-3xl text-primary">Welcome to Tiger Run!</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-          {initialInstructionSet.map((instruction, index) => (
-            index <= currentInstructionIndex && (
-            <p key={index} className="text-lg text-card-foreground sequential-instruction">
-            {instruction.text}
-            </p>
-            )
-            ))}
-            <p className="text-md text-muted-foreground">Use arrow keys to move.</p>
+            <div className="h-24 flex items-center justify-center">
+              <p key={currentInstructionIndex} className="text-lg text-card-foreground sequential-instruction animated-instruction">
+                {initialInstructionSet[currentInstructionIndex].text}
+              </p>
+            </div>
+            <p className="text-md text-muted-foreground">Press Enter to continue, or Space to skip.</p>
             <Button onClick={startGame} size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-xl py-6">
               Start Game
             </Button>
